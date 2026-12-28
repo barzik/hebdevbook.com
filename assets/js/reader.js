@@ -44,6 +44,6 @@
       observer.observe(canvas);
     }
   } catch (error) {
-    status.textContent = "הספר לא נטען. אפשר לפתוח את קובץ ה-PDF ישירות.";
+    status.textContent = "הספר לא נטען. אפשר להוריד את קובץ ה-PDF.";
   }
 })();
