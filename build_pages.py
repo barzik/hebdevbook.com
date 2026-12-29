@@ -16,10 +16,13 @@ def pay_link(css_class: str = "optional-pay") -> str:
     )
 
 
+def pdf_filename(book: dict) -> str:
+    return book["short_title"].replace(" ", "-") + ".pdf"
+
+
 def pdf_download(book: dict, prefix: str) -> str:
-    filename = book["short_title"].replace(" ", "-") + ".pdf"
     return (
-        f'<a class="read-link" href="{prefix}files/{book["pdf"]}" download="{filename}">'
+        f'<a class="btn" href="{prefix}files/{book["pdf"]}" download="{pdf_filename(book)}">'
         "הורדת הספר</a>"
     )
 
@@ -262,7 +265,7 @@ def build_home() -> None:
   </section>
   <section class="intro wrap">
     <h2>למעלה מ-4000 איש השתתפו בפרויקט ולמדו תכנות עם הספרים</h2>
-    <p>הספרים זמינים עכשיו לקריאה בחינם. לחצו על ספר כדי לקרוא אותו במלואו.</p>
+    <p>הספרים זמינים עכשיו לקריאה בחינם. לחצו על ספר כדי להוריד אותו.</p>
     <p class="optional-pay-note">{pay_link()}. התשלום אינו חובה.</p>
   </section>
   <section class="books-section wrap" id="books">
@@ -327,7 +330,6 @@ def build_books() -> None:
     <div class="book-details">
       <h1>{book["title"]}</h1>
       <p class="free-label">זמין לקריאה בחינם</p>
-      <a class="btn" href="read/">קריאת הספר המלא</a>
       <div>{pdf_download(book, "../")}</div>
       <p class="optional-pay-note">{pay_link()}. התשלום אינו חובה, והקריאה נשארת בחינם.</p>
       <hr class="divider">
@@ -353,28 +355,21 @@ def build_books() -> None:
             ),
         )
         reader = f"""
-<main id="content" class="reader-main">
-  <div class="reader-toolbar">
-    <h1>{book["title"]}</h1>
-    <div>
-      <a class="btn" href="../">חזרה לספר</a>
-      {pdf_download(book, "../../")}
-    </div>
-  </div>
-  <p class="reader-status" id="reader-status">טוען את הספר...</p>
-  <div class="reader-pages" id="reader-pages" data-pdf="../../files/{book["pdf"]}"></div>
+<main id="content" class="page-main prose" data-autodownload="../../files/{book["pdf"]}" data-filename="{pdf_filename(book)}">
+  <h1>{book["title"]}</h1>
+  <p>ההורדה של הספר מתחילה עכשיו.</p>
+  <p>{pdf_download(book, "../../")}</p>
+  <p><a href="../">חזרה לספר</a></p>
 </main>
-<script src="../../assets/vendor/pdfjs/pdf.min.js"></script>
-<script src="../../assets/js/reader.js"></script>
 """
         write(
             ROOT / book["slug"] / "read" / "index.html",
             layout(
-                f'קריאת {book["title"]}',
+                f'הורדת {book["title"]}',
                 2,
                 "books",
                 reader,
-                f'קריאה חינמית של הספר {book["title"]}.',
+                f'הורדה חינמית של הספר {book["title"]}.',
             ),
         )
 
@@ -400,7 +395,7 @@ def build_info_pages() -> None:
         f"""
 <p>הספרים באתר זמינים לקריאה בחינם, בלי הרשמה ובלי התחברות.</p>
 <p>האתר אינו מספק תמיכה.</p>
-<p>אפשר לקרוא כל ספר מדף הספר עצמו, או להוריד את קובץ ה-PDF.</p>
+<p>אפשר להוריד כל ספר מדף הספר עצמו.</p>
 <p>{pay_link()}. התשלום אינו חובה ואינו נדרש כדי לקרוא את הספרים.</p>
 """,
         "הספרים באתר זמינים לקריאה בחינם. האתר אינו מספק תמיכה.",
